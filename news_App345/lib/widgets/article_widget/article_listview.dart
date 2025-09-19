@@ -1,38 +1,51 @@
 import 'package:flutter/material.dart';
-import 'package:news_app/network1/api_services1.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:news_app/manager/app_cubit.dart';
+import 'package:news_app/manager/app_staute.dart';
+import 'package:news_app/model/Article.dart';
+import 'package:news_app/widgets/article_widget/article_item.dart';
+import 'package:shimmer_animation/shimmer_animation.dart';
 
-import '../../model/Article.dart';
-import 'article_item.dart';
-class article_listviews extends StatefulWidget {
-  const article_listviews({super.key});
+class article_listview extends StatelessWidget {
+  const article_listview({super.key});
 
-  @override
-  State<article_listviews> createState() => _article_listviewsState();
-}
-
-class _article_listviewsState extends State<article_listviews> {
-  api_service Api_services=api_service();
-  List<Article>?x;
   @override
   Widget build(BuildContext context) {
-    return x==null? SliverToBoxAdapter(
-        child: CircularProgressIndicator()):  SliverList.builder(
-
-      itemBuilder: (context,index){
-        return article_item(article:x![index]);
-      },itemCount: x!.length,);
-  }
-
-  @override
-  void initState(){
-getarticle();
-    super.initState();
-
-}
-  getarticle()async{
-    x=await  Api_services.getnews();
-    setState(() {
-
-    });
+    return BlocBuilder<app_cubit, Appstate>(
+      builder: (context, state) {
+        if (state is sucessstate) {
+          return SliverList.builder(
+            itemBuilder: (context, index) {
+              return article_item(article: state.articles[index]);
+            },
+            itemCount: state.articles.length,
+          );
+        } else if (state is errorstate) {
+          return SliverToBoxAdapter(child: Text("Error: ${state.message}"));
+        } else {
+          return SliverList.builder(
+            itemCount: 5, // عدد العناصر الوهمية (placeholders)
+            itemBuilder: (context, index) {
+              return Shimmer(
+                duration: const Duration(seconds: 5),
+                interval: const Duration(seconds: 2),
+                color: Colors.grey[300]!, // لون مناسب للـ Shimmer
+                colorOpacity: 0.3,
+                enabled: true,
+                direction: ShimmerDirection.fromLTRB(),
+                child: Container(
+                  margin: const EdgeInsets.symmetric(vertical: 8, horizontal: 16),
+                  height: 100, // ارتفاع الـ placeholder
+                  decoration: BoxDecoration(
+                    color: Colors.grey[200],
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                ),
+              );
+            },
+          );
+        }
+      },
+    );
   }
 }

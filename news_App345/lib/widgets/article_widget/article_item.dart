@@ -23,7 +23,7 @@ final Article article;
                fit: BoxFit.fill,
                width: double.infinity,
                height: 200,
-               article.urlToImage??"No image"),
+               article.urlToImage??"https://images.pexels.com/photos/16061328/pexels-photo-16061328.jpeg"),
          ),
           Text(
             maxLines: 2,
